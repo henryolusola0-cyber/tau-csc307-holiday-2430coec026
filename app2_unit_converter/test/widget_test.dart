@@ -1,4 +1,4 @@
-import 'package:app2_unit_converter/main.dart';
+import 'package:app2_unit_converter/app.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

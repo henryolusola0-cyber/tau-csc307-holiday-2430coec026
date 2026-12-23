@@ -11,6 +11,14 @@ unit converter and a quick course-based GPA calculator.
 - Calculate a weighted GPA on a 5-point scale (A = 5 through F = 0).
 - Validate course names and positive numeric credit units.
 
+## Project structure
+
+- `lib/app.dart` and `lib/main.dart` set up and launch the app.
+- `lib/screens/` contains the home tabs, unit converter, and GPA calculator.
+- `lib/models/` defines the course and unit-category models.
+- `lib/theme/`, `lib/widgets/`, and `lib/utils/` hold shared styling,
+  presentation components, and number formatting.
+
 ## Run
 
 From this directory:
