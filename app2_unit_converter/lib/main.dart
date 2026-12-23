@@ -71,9 +71,12 @@ class StudentToolsHome extends StatelessWidget {
             children: [
               Icon(Icons.school_outlined, color: _blue),
               SizedBox(width: 10),
-              Text(
-                'Student tools',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              Expanded(
+                child: Text(
+                  'Student tools',
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
               ),
             ],
           ),
@@ -165,6 +168,14 @@ class _UnitConverterTabState extends State<_UnitConverterTab> {
     });
   }
 
+  void _swapUnits() {
+    setState(() {
+      final oldFrom = _fromUnit;
+      _fromUnit = _toUnit;
+      _toUnit = oldFrom;
+    });
+  }
+
   double _convert(double value, UnitCategory category, String from, String to) {
     if (from == to) return value;
 
@@ -226,6 +237,7 @@ class _UnitConverterTabState extends State<_UnitConverterTab> {
                   DropdownButtonFormField<UnitCategory>(
                     key: const ValueKey('category-dropdown'),
                     initialValue: _category,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Category',
                       prefixIcon: Icon(Icons.tune),
@@ -256,42 +268,58 @@ class _UnitConverterTabState extends State<_UnitConverterTab> {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _unitDropdown(
-                          label: 'From',
-                          value: _fromUnit,
-                          keyName: 'from-unit-dropdown',
-                          onChanged: (unit) {
-                            if (unit != null) setState(() => _fromUnit = unit);
-                          },
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final fromDropdown = _unitDropdown(
+                        label: 'From',
+                        value: _fromUnit,
+                        keyName: 'from-unit-dropdown',
+                        onChanged: (unit) {
+                          if (unit != null) setState(() => _fromUnit = unit);
+                        },
+                      );
+                      final toDropdown = _unitDropdown(
+                        label: 'To',
+                        value: _toUnit,
+                        keyName: 'to-unit-dropdown',
+                        onChanged: (unit) {
+                          if (unit != null) setState(() => _toUnit = unit);
+                        },
+                      );
+                      final swapButton = IconButton.filledTonal(
+                        key: const ValueKey('swap-units-button'),
+                        tooltip: 'Swap units',
+                        onPressed: _swapUnits,
+                        icon: Icon(
+                          constraints.maxWidth < 440
+                              ? Icons.swap_vert
+                              : Icons.swap_horiz,
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: IconButton.filledTonal(
-                          key: const ValueKey('swap-units-button'),
-                          tooltip: 'Swap units',
-                          onPressed: () => setState(() {
-                            final oldFrom = _fromUnit;
-                            _fromUnit = _toUnit;
-                            _toUnit = oldFrom;
-                          }),
-                          icon: const Icon(Icons.swap_horiz),
-                        ),
-                      ),
-                      Expanded(
-                        child: _unitDropdown(
-                          label: 'To',
-                          value: _toUnit,
-                          keyName: 'to-unit-dropdown',
-                          onChanged: (unit) {
-                            if (unit != null) setState(() => _toUnit = unit);
-                          },
-                        ),
-                      ),
-                    ],
+                      );
+
+                      if (constraints.maxWidth < 440) {
+                        return Column(
+                          children: [
+                            fromDropdown,
+                            const SizedBox(height: 8),
+                            swapButton,
+                            const SizedBox(height: 8),
+                            toDropdown,
+                          ],
+                        );
+                      }
+
+                      return Row(
+                        children: [
+                          Expanded(child: fromDropdown),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: swapButton,
+                          ),
+                          Expanded(child: toDropdown),
+                        ],
+                      );
+                    },
                   ),
                 ],
               ),
